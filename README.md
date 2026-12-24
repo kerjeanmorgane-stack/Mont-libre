@@ -7,7 +7,6 @@ Jeu de simulation de vie en **low-poly à la première personne**, avec **monde 
 1. Ouvrez Godot 4.2+
 2. Importez le projet (`project.godot`)
 3. Appuyez sur **F6** ou cliquez sur **Play**
-4. Sur mobile : glissez à droite pour regarder, zone bas-gauche pour le joystick, boutons à l'écran pour agir
 
 ## Contrôles
 
@@ -15,13 +14,15 @@ Jeu de simulation de vie en **low-poly à la première personne**, avec **monde 
 | --- | --- | --- |
 | Regarder | Souris | Glisser à droite |
 | Se déplacer | ZQSD ou flèches | Joystick virtuel bas-gauche |
-| Interagir (près d'un bâtiment) | E | Bouton « ⚔ Interagir » |
-| Régénérer le monde | G | Bouton « 🌍 Nouveau monde » |
+| **Interagir** | **Cliquer sur une icône PNG** (ou E près d'un bâtiment) | **Taper sur une icône PNG** |
+| Régénérer le monde | G | — |
 | Libérer/capturer la souris | Échap | — |
+
+Les **icônes PNG** (`icons/`) flottent au-dessus des bâtiments interactables et restent toujours visibles. Visez-les avec le crosshair `+` et cliquez/tapez dessus pour interagir.
 
 ## Le monde médiéval (génération procédurale)
 
-À chaque lancement (ou avec **G** / le bouton 🌍), un nouveau seed génère :
+À chaque lancement (ou avec **G**), un nouveau seed génère :
 - Un **terrain avec relief** (bruit de Perlin, village aplati au centre)
 - Un **château** avec donjon et tours
 - Une **taverne**, une **forge**, un **marché** et des **maisons** disposées procéduralement
@@ -29,19 +30,19 @@ Jeu de simulation de vie en **low-poly à la première personne**, avec **monde 
 
 ## Liberté totale : que faire ?
 
-Approchez-vous d'un bâtiment et interagissez :
-- **Taverne** → vous reposer, passer au jour suivant
-- **Forge** → changer de métier
-- **Marché** → gagner des pièces
+Cliquez sur l'icône d'un bâtiment :
+- **Taverne** (chope) → vous reposer, passer au jour suivant
+- **Forge** (marteau) → changer de métier
+- **Marché** (pièce) → gagner des pièces
 - **Maison** → changer de statut familial
-- **Château** → prêter serment (Chevalier), puis **nommer un bras droit**
+- **Château** (épée) → prêter serment (Chevalier), puis **nommer un bras droit**
 
 ## 🌍 Un monde qui vit sans vous (WorldSim)
 
 Toutes les ~20 secondes, le monde évolue tout seul et la **📜 Chronique** (en haut à droite) rapporte les nouvelles :
 - **⚔️ Guerres** : une faction peut déclarer la guerre à votre royaume de Valdoria (bonheur -8, impôts de guerre)
 - **🕊️ Paix** et **🤝 Alliances** : une alliance rapporte des pièces commerciales, une rupture l'inverse
-- **🗡️ Trahison du bras droit** : sa loyauté baisse avec le temps ; sous 30 %, il peut vous trahir et emporter la moitié de vos pièces. Une loyauté élevée (> 80 %) rapporte au contraire des cadeaux
+- **🗡️ Trahison du bras droit** : sa loyauté évolue discrètement (statut qualitatif : *très loyal*, *loyal*, *inquiet*, *suspicieux* — pas de jauge précise). S'il devient trop suspect, il peut vous trahir et emporter la moitié de vos pièces. Un bras droit très loyal vous fait au contraire des cadeaux
 - **Événements de village** : récoltes, épidémies, marchands, affrontements entre royaumes
 
 ## Structure du projet
@@ -49,13 +50,14 @@ Toutes les ~20 secondes, le monde évolue tout seul et la **📜 Chronique** (en
 ```
 ├── project.godot               # Configuration Godot 4 + autoloads GameState, WorldSim
 ├── icon.svg
+├── icons/                      # Icônes PNG cliquables (château, taverne, forge, marché, maison)
 ├── scenes/
 │   └── main.tscn               # Seule scène : tout le monde est généré en code
 └── scripts/
     ├── main.gd                 # Orchestration, régénération du monde
     ├── game_state.gd           # Autoload : métier, famille, pièces, bonheur, bras droit
     ├── world_sim.gd            # Autoload : monde vivant (guerres, alliances, trahisons)
-    ├── world_generator.gd      # Procgen : terrain, château, village, forêts
-    ├── player.gd               # Première personne, clavier/souris/tactile, interactions
-    └── hud.gd                  # Interface : stats, chronique, boutons tactiles
+    ├── world_generator.gd      # Procgen : terrain, château, village, forêts + icônes
+    ├── player.gd               # Première personne, clavier/souris/tactile, raycast icônes
+    └── hud.gd                  # Interface : stats, chronique, crosshair
 ```

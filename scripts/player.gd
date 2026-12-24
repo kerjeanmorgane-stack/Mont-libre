@@ -4,6 +4,7 @@ const SPEED := 5.0
 const MOUSE_SENSITIVITY := 0.0025
 const INTERACT_RADIUS := 3.5
 const JOYSTICK_RADIUS := 60.0
+const ICON_LAYER := 2
 
 var camera: Camera3D
 var world
@@ -39,6 +40,10 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_look(event.relative)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var vp := get_viewport().get_visible_rect().size
+		var click_pos := vp / 2.0 if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else event.position
+		call_deferred("_click_at", click_pos)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
 			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -71,6 +76,7 @@ func _touch(event: InputEventScreenTouch) -> void:
 			joystick_vec = Vector2.ZERO
 		else:
 			look_id = event.index
+			call_deferred("_click_at", event.position)
 	elif event.index == joystick_id:
 		joystick_active = false
 		joystick_id = -1
@@ -84,6 +90,20 @@ func _drag(event: InputEventScreenDrag) -> void:
 		joystick_vec = (event.position - joystick_origin).limit_length(JOYSTICK_RADIUS) / JOYSTICK_RADIUS
 	elif event.index == look_id:
 		_look(event.relative * 1.5)
+
+
+func _click_at(screen_pos: Vector2) -> void:
+	if camera == null:
+		return
+	var from := camera.project_ray_origin(screen_pos)
+	var to := from + camera.project_ray_normal(screen_pos) * 40.0
+	var query := PhysicsRayQueryParameters3D.create(from, to, ICON_LAYER)
+	var result := get_world_3d().direct_space_state.intersect_ray(query)
+	if result.is_empty():
+		return
+	var collider = result.collider
+	if collider != null and collider.has_meta("interact_kind"):
+		_do_interaction(collider.get_meta("interact_kind"))
 
 
 func _physics_process(delta: float) -> void:
@@ -125,7 +145,7 @@ func _update_nearby() -> void:
 			nearby = item
 	var hint := ""
 	if not nearby.is_empty():
-		hint = "%s  [E / ⚔]" % nearby.label
+		hint = "%s  [E / clic icône]" % nearby.label
 	if hint != last_hint:
 		last_hint = hint
 		if hud != null and hud.has_method("set_hint"):
@@ -135,7 +155,11 @@ func _update_nearby() -> void:
 func interact() -> void:
 	if nearby.is_empty():
 		return
-	match nearby.kind:
+	_do_interaction(nearby.kind)
+
+
+func _do_interaction(kind: String) -> void:
+	match kind:
 		"taverne":
 			GameState.rest()
 		"forge":

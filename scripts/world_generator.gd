@@ -155,8 +155,33 @@ func _add_collision(parent: Node3D, size: Vector3, pos: Vector3) -> void:
 	parent.add_child(body)
 
 
-func _register_interactable(pos: Vector3, kind: String, label: String) -> void:
+func _register_interactable(pos: Vector3, kind: String, label: String, icon_pos: Vector3 = Vector3.INF) -> void:
 	interactables.append({"position": pos, "kind": kind, "label": label})
+	if icon_pos == Vector3.INF:
+		icon_pos = pos + Vector3(0, 4.5, 0)
+	_add_icon(icon_pos, kind, label)
+
+
+func _add_icon(pos: Vector3, kind: String, label: String) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = 2
+	body.collision_mask = 0
+	body.position = pos
+	body.set_meta("interact_kind", kind)
+	var shape := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 1.5
+	shape.shape = sphere
+	body.add_child(shape)
+	world_root.add_child(body)
+	var sprite := Sprite3D.new()
+	sprite.texture = load("res://icons/%s.png" % kind)
+	sprite.pixel_size = 0.02
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.no_depth_test = true
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.double_sided = true
+	body.add_child(sprite)
 
 
 func _build_castle() -> void:
@@ -173,7 +198,7 @@ func _build_castle() -> void:
 		_add_cylinder(castle, 0.0, 2.8, 4.0, corner + Vector3(0, 18, 0), dark_roof, 8)
 	_add_box(castle, Vector3(3, 5, 1), Vector3(0, 2.5, 6.2), Color(0.25, 0.16, 0.1))
 	_add_collision(castle, Vector3(16, 12, 16), Vector3(0, 6, 0))
-	_register_interactable(Vector3(0, 0, 5), "chateau", "Château")
+	_register_interactable(Vector3(0, 0, 5), "chateau", "Château", Vector3(0, 22, -4))
 
 
 func _build_house(pos: Vector3, rot_y: float, kind: String, label: String, scale_factor: float = 1.0) -> void:
@@ -192,7 +217,7 @@ func _build_house(pos: Vector3, rot_y: float, kind: String, label: String, scale
 	roof.rotation.y = PI / 4.0
 	_add_box(house, Vector3(1.1, 1.9, 0.2), Vector3(0, 0.95, d / 2.0 + 0.05), Color(0.3, 0.18, 0.1))
 	_add_collision(house, Vector3(w, h, d), Vector3(0, h / 2.0, 0))
-	_register_interactable(pos + Vector3(0, 0, d / 2.0 + 1.5).rotated(Vector3.UP, rot_y), kind, label)
+	_register_interactable(pos + Vector3(0, 0, d / 2.0 + 1.5).rotated(Vector3.UP, rot_y), kind, label, pos + Vector3(0, h + 2.2 * scale_factor + 1.5, 0))
 
 
 func _build_village() -> void:
@@ -210,7 +235,7 @@ func _build_village() -> void:
 			_add_box(stall, Vector3(0.2, 2.6, 0.2), Vector3(sx, 1.3, sz), Color(0.35, 0.22, 0.12))
 	_add_box(stall, Vector3(6.5, 0.2, 3.6), Vector3(0, 2.7, 0), Color(0.6, 0.2, 0.2))
 	_add_collision(stall, Vector3(6, 1.2, 3), Vector3(0, 0.6, 0))
-	_register_interactable(Vector3(2, 0, 17.5), "marche", "Marché")
+	_register_interactable(Vector3(2, 0, 17.5), "marche", "Marché", Vector3(2, 4.5, 15))
 
 	var house_count := rng.randi_range(5, 7)
 	for i in range(house_count):

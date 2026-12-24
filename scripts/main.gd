@@ -12,10 +12,8 @@ var hud
 func _ready() -> void:
 	hud = HudScript.new()
 	add_child(hud)
-	hud.regenerate_requested.connect(_regenerate_world)
 	_spawn_world(GameState.world_seed)
 	_spawn_player()
-	hud.player = player
 
 
 func _spawn_world(p_seed: int) -> void:

@@ -78,10 +78,20 @@ func castle_interaction() -> void:
 	elif advisor == "":
 		advisor = ADVISOR_NAMES[randi() % ADVISOR_NAMES.size()]
 		advisor_loyalty = 70
-		_post("Vous nommez %s votre bras droit. Loyauté : 70%%" % advisor)
+		_post("Vous nommez %s votre bras droit." % advisor)
 	else:
-		_post("Bras droit : %s — loyauté %d%%" % [advisor, advisor_loyalty])
+		_post("Bras droit : %s — il vous semble %s." % [advisor, advisor_mood()])
 	stats_changed.emit()
+
+
+func advisor_mood() -> String:
+	if advisor_loyalty >= 80:
+		return "très loyal"
+	elif advisor_loyalty >= 50:
+		return "loyal"
+	elif advisor_loyalty >= 30:
+		return "inquiet"
+	return "suspicieux"
 
 
 func lose_advisor(lost: int) -> void:
