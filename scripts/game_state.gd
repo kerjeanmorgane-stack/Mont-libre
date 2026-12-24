@@ -8,6 +8,7 @@ const JOBS := [
 	"Forgeron", "Marchand", "Chevalier", "Artisan", "Barde"
 ]
 const FAMILY_STATES := ["Célibataire", "En couple", "Marié", "Famille"]
+const ADVISOR_NAMES := ["Aldric", "Brunhilde", "Gausse", "Isabeau", "Renaud", "Ysolde"]
 
 var player_name := "Aventureur"
 var job := "Sans emploi"
@@ -16,6 +17,8 @@ var wealth := 10
 var happiness := 50
 var day := 1
 var world_seed := 0
+var advisor := ""
+var advisor_loyalty := 0
 
 
 func _ready() -> void:
@@ -67,14 +70,30 @@ func adjust_happiness(amount: int) -> void:
 	stats_changed.emit()
 
 
-func become_knight() -> void:
-	if job == "Chevalier":
-		adjust_happiness(5)
-		_post("Vous contemplez le château. Bonheur +5")
-	else:
+func castle_interaction() -> void:
+	if job != "Chevalier":
 		job = "Chevalier"
 		happiness = clampi(happiness + 8, 0, 100)
 		_post("Vous prêtez serment au château : vous êtes maintenant Chevalier !")
+	elif advisor == "":
+		advisor = ADVISOR_NAMES[randi() % ADVISOR_NAMES.size()]
+		advisor_loyalty = 70
+		_post("Vous nommez %s votre bras droit. Loyauté : 70%%" % advisor)
+	else:
+		_post("Bras droit : %s — loyauté %d%%" % [advisor, advisor_loyalty])
+	stats_changed.emit()
+
+
+func lose_advisor(lost: int) -> void:
+	wealth = maxi(0, wealth - lost)
+	advisor = ""
+	advisor_loyalty = 0
+	happiness = clampi(happiness - 25, 0, 100)
+	stats_changed.emit()
+
+
+func advisor_gift(amount: int) -> void:
+	wealth += amount
 	stats_changed.emit()
 
 

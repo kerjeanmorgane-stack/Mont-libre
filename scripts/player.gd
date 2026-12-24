@@ -3,6 +3,7 @@ extends CharacterBody3D
 const SPEED := 5.0
 const MOUSE_SENSITIVITY := 0.0025
 const INTERACT_RADIUS := 3.5
+const JOYSTICK_RADIUS := 60.0
 
 var camera: Camera3D
 var world
@@ -11,6 +12,12 @@ var yaw := 0.0
 var pitch := 0.0
 var nearby: Dictionary = {}
 var last_hint := ""
+
+var joystick_active := false
+var joystick_id := -1
+var joystick_origin := Vector2.ZERO
+var joystick_vec := Vector2.ZERO
+var look_id := -1
 
 
 func _ready() -> void:
@@ -31,11 +38,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= event.relative.x * MOUSE_SENSITIVITY
-		pitch -= event.relative.y * MOUSE_SENSITIVITY
-		pitch = clampf(pitch, -PI / 2.0 + 0.05, PI / 2.0 - 0.05)
-		rotation.y = yaw
-		camera.rotation.x = pitch
+		_look(event.relative)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
 			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -44,6 +47,43 @@ func _unhandled_input(event: InputEvent) -> void:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif event.keycode == KEY_E:
 			interact()
+	elif event is InputEventScreenTouch:
+		_touch(event)
+	elif event is InputEventScreenDrag:
+		_drag(event)
+
+
+func _look(relative: Vector2) -> void:
+	yaw -= relative.x * MOUSE_SENSITIVITY
+	pitch -= relative.y * MOUSE_SENSITIVITY
+	pitch = clampf(pitch, -PI / 2.0 + 0.05, PI / 2.0 - 0.05)
+	rotation.y = yaw
+	camera.rotation.x = pitch
+
+
+func _touch(event: InputEventScreenTouch) -> void:
+	if event.pressed:
+		var vp := get_viewport().get_visible_rect().size
+		if event.position.x < vp.x * 0.5 and event.position.y > vp.y * 0.5:
+			joystick_active = true
+			joystick_id = event.index
+			joystick_origin = event.position
+			joystick_vec = Vector2.ZERO
+		else:
+			look_id = event.index
+	elif event.index == joystick_id:
+		joystick_active = false
+		joystick_id = -1
+		joystick_vec = Vector2.ZERO
+	elif event.index == look_id:
+		look_id = -1
+
+
+func _drag(event: InputEventScreenDrag) -> void:
+	if event.index == joystick_id and joystick_active:
+		joystick_vec = (event.position - joystick_origin).limit_length(JOYSTICK_RADIUS) / JOYSTICK_RADIUS
+	elif event.index == look_id:
+		_look(event.relative * 1.5)
 
 
 func _physics_process(delta: float) -> void:
@@ -59,6 +99,7 @@ func _physics_process(delta: float) -> void:
 		input_dir.x -= 1.0
 	if Input.is_key_pressed(KEY_D):
 		input_dir.x += 1.0
+	input_dir += joystick_vec
 	input_dir = input_dir.limit_length(1.0)
 
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
@@ -84,7 +125,7 @@ func _update_nearby() -> void:
 			nearby = item
 	var hint := ""
 	if not nearby.is_empty():
-		hint = "[E] %s" % nearby.label
+		hint = "%s  [E / ⚔]" % nearby.label
 	if hint != last_hint:
 		last_hint = hint
 		if hud != null and hud.has_method("set_hint"):
@@ -104,4 +145,4 @@ func interact() -> void:
 		"maison":
 			GameState.cycle_family()
 		"chateau":
-			GameState.become_knight()
+			GameState.castle_interaction()

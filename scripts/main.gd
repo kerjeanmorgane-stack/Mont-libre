@@ -12,8 +12,10 @@ var hud
 func _ready() -> void:
 	hud = HudScript.new()
 	add_child(hud)
+	hud.regenerate_requested.connect(_regenerate_world)
 	_spawn_world(GameState.world_seed)
 	_spawn_player()
+	hud.player = player
 
 
 func _spawn_world(p_seed: int) -> void:
@@ -34,9 +36,13 @@ func _spawn_player() -> void:
 	add_child(player)
 
 
+func _regenerate_world() -> void:
+	GameState.world_seed = randi()
+	_spawn_world(GameState.world_seed)
+	player.position = Vector3(0, 1.5, 10)
+	GameState.announce("Nouveau monde médiéval généré ! Seed #%d" % GameState.world_seed)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_G:
-		GameState.world_seed = randi()
-		_spawn_world(GameState.world_seed)
-		player.position = Vector3(0, 1.5, 10)
-		GameState.announce("Nouveau monde médiéval généré ! Seed #%d" % GameState.world_seed)
+		_regenerate_world()

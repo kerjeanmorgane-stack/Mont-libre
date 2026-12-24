@@ -1,9 +1,14 @@
 extends CanvasLayer
 
+signal regenerate_requested
+
 var stats_label: Label
 var hint_label: Label
 var toast_label: Label
+var chronicle_label: Label
 var toast_time := 0.0
+var chronicle_lines: Array[String] = []
+var player
 
 
 func _ready() -> void:
@@ -17,6 +22,21 @@ func _ready() -> void:
 	stats_label = Label.new()
 	stats_label.add_theme_font_size_override("font_size", 16)
 	panel.add_child(stats_label)
+
+	var chron_panel := PanelContainer.new()
+	chron_panel.anchor_left = 1.0
+	chron_panel.anchor_right = 1.0
+	chron_panel.offset_left = -340.0
+	chron_panel.offset_right = -16.0
+	chron_panel.offset_top = 16.0
+	add_child(chron_panel)
+
+	chronicle_label = Label.new()
+	chronicle_label.add_theme_font_size_override("font_size", 14)
+	chronicle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chronicle_label.custom_minimum_size = Vector2(300, 0)
+	chronicle_label.text = "📜 Chronique\n(le monde évolue tout seul...)"
+	chron_panel.add_child(chronicle_label)
 
 	hint_label = Label.new()
 	hint_label.anchor_left = 0.5
@@ -42,8 +62,35 @@ func _ready() -> void:
 	toast_label.add_theme_font_size_override("font_size", 22)
 	add_child(toast_label)
 
+	var interact_button := Button.new()
+	interact_button.text = "⚔ Interagir"
+	interact_button.anchor_left = 1.0
+	interact_button.anchor_right = 1.0
+	interact_button.anchor_top = 1.0
+	interact_button.anchor_bottom = 1.0
+	interact_button.offset_left = -200.0
+	interact_button.offset_right = -16.0
+	interact_button.offset_top = -100.0
+	interact_button.offset_bottom = -16.0
+	interact_button.pressed.connect(_on_interact_pressed)
+	add_child(interact_button)
+
+	var regen_button := Button.new()
+	regen_button.text = "🌍 Nouveau monde"
+	regen_button.anchor_left = 1.0
+	regen_button.anchor_right = 1.0
+	regen_button.anchor_top = 1.0
+	regen_button.anchor_bottom = 1.0
+	regen_button.offset_left = -200.0
+	regen_button.offset_right = -16.0
+	regen_button.offset_top = -160.0
+	regen_button.offset_bottom = -110.0
+	regen_button.pressed.connect(_on_regen_pressed)
+	add_child(regen_button)
+
 	GameState.stats_changed.connect(_refresh)
 	GameState.message_posted.connect(_on_message)
+	WorldSim.world_event.connect(_on_world_event)
 	_refresh()
 
 
@@ -54,12 +101,21 @@ func _process(delta: float) -> void:
 			toast_label.text = ""
 
 
+func _on_interact_pressed() -> void:
+	if player != null and player.has_method("interact"):
+		player.interact()
+
+
+func _on_regen_pressed() -> void:
+	regenerate_requested.emit()
+
+
 func set_hint(text: String) -> void:
 	hint_label.text = text
 
 
 func _refresh() -> void:
-	stats_label.text = "%s — Jour %d\nMétier : %s\nFamille : %s\nPièces : %d\nBonheur : %d/100\nMonde #%d  [G] régénérer" % [
+	var text := "%s — Jour %d\nMétier : %s\nFamille : %s\nPièces : %d\nBonheur : %d/100\nMonde #%d" % [
 		GameState.player_name,
 		GameState.day,
 		GameState.job,
@@ -68,8 +124,18 @@ func _refresh() -> void:
 		GameState.happiness,
 		GameState.world_seed
 	]
+	if GameState.advisor != "":
+		text += "\nBras droit : %s (%d%%)" % [GameState.advisor, GameState.advisor_loyalty]
+	stats_label.text = text
 
 
 func _on_message(text: String) -> void:
 	toast_label.text = text
 	toast_time = 4.0
+
+
+func _on_world_event(text: String) -> void:
+	chronicle_lines.push_front(text)
+	if chronicle_lines.size() > 5:
+		chronicle_lines.resize(5)
+	chronicle_label.text = "📜 Chronique\n" + "\n".join(chronicle_lines)
