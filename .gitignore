@@ -1,0 +1,14 @@
+# Godot 4+
+.library/
+.build/
+*.translation
+*.export
+
+# Godot 3+
+*.import
+*.md5
+
+# Generated files
+*.tmp
+*.log
+.DS_Store
