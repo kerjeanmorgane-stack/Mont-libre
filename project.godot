@@ -16,6 +16,11 @@ run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.2", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+GameState="*res://scripts/game_state.gd"
+WorldSim="*res://scripts/world_sim.gd"
+
 [display]
 
 window/size/viewport_width=1152
@@ -23,6 +28,10 @@ window/size/viewport_height=648
 window/size/window_width_override=1152
 window/size/window_height_override=648
 window/stretch/mode="canvas_items"
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=false
 
 [rendering]
 
