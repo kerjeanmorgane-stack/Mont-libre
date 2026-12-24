@@ -1,6 +1,6 @@
-# Monde Libre - Jeu de liberté totale
+# Monde Libre - Jeu de liberté totale (Première personne)
 
-Un jeu de simulation de vie en low-poly top-down où le joueur a une liberté totale :
+Un jeu de simulation de vie en low-poly **à la première personne** où le joueur a une liberté totale :
 - Choix de métier
 - Vie familiale
 - Gestion de richesse et bonheur
@@ -8,7 +8,9 @@ Un jeu de simulation de vie en low-poly top-down où le joueur a une liberté to
 
 ## Controls
 
+- **Souris** : Regarder autour de vous
 - **ZQSD / Flèches** : Se déplacer
+- **Échap** : Libérer la souris
 - **J** : Changer de métier
 - **F** : Changer de statut familial
 - **E** : Gagner de l'argent
@@ -20,11 +22,9 @@ Un jeu de simulation de vie en low-poly top-down où le joueur a une liberté to
 ├── project.godot          # Configuration Godot
 ├── icon.svg              # Icône du jeu
 ├── scenes/
-│   ├── main.tscn         # Scène principale
-│   └── player.tscn       # Scène du joueur
+│   └── main.tscn         # Scène principale (3D)
 └── scripts/
-    ├── main.gd           # Logique principale
-    └── player.gd         # Logique du joueur
+    └── main.gd           # Logique principale (première personne)
 ```
 
 ## Comment lancer le jeu
@@ -32,3 +32,4 @@ Un jeu de simulation de vie en low-poly top-down où le joueur a une liberté to
 1. Ouvrez Godot 4.2+
 2. Importez le projet
 3. Appuyez sur F6 ou cliquez sur "Play"
+4. Cliquez dans la fenêtre pour capturer la souris
